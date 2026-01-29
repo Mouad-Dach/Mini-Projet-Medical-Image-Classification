@@ -1,0 +1,54 @@
+{
+  "ResNet50": {
+    "accuracy": 86.0,
+    "precision": 89.0625,
+    "recall": 86.0,
+    "f1_score": 85.72011423908609,
+    "precision_normal": 78.125,
+    "recall_normal": 100.0,
+    "f1_normal": 87.71929824561403,
+    "precision_pneumonia": 100.0,
+    "recall_pneumonia": 72.0,
+    "f1_pneumonia": 83.72093023255815,
+    "confusion_matrix": [
+      [
+        25,
+        0
+      ],
+      [
+        7,
+        18
+      ]
+    ],
+    "true_negative": 25,
+    "false_positive": 0,
+    "false_negative": 7,
+    "true_positive": 18
+  },
+  "EfficientNet-B0": {
+    "accuracy": 60.0,
+    "precision": 60.0,
+    "recall": 60.0,
+    "f1_score": 60.0,
+    "precision_normal": 60.0,
+    "recall_normal": 60.0,
+    "f1_normal": 60.0,
+    "precision_pneumonia": 60.0,
+    "recall_pneumonia": 60.0,
+    "f1_pneumonia": 60.0,
+    "confusion_matrix": [
+      [
+        15,
+        10
+      ],
+      [
+        10,
+        15
+      ]
+    ],
+    "true_negative": 15,
+    "false_positive": 10,
+    "false_negative": 10,
+    "true_positive": 15
+  }
+}

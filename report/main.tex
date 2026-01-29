@@ -1,0 +1,707 @@
+%===============================================================================
+% RAPPORT DE PROJET
+% Classification d'images médicales par apprentissage profond
+% Radiographies thoraciques: NORMAL vs PNEUMONIA
+%===============================================================================
+
+\documentclass[12pt,a4paper]{article}
+
+% ============================================
+% PACKAGES
+% ============================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{geometry}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+% ============================================
+% CONFIGURATION DE LA PAGE
+% ============================================
+\geometry{
+    top=2.5cm,
+    bottom=2.5cm,
+    left=2.5cm,
+    right=2.5cm
+}
+
+% En-têtes et pieds de page
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\leftmark}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Couleurs personnalisées
+\definecolor{academicblue}{RGB}{0,51,153}
+\definecolor{codeblue}{RGB}{0,102,204}
+\definecolor{codegray}{RGB}{128,128,128}
+\definecolor{codegreen}{RGB}{0,128,0}
+\definecolor{codepurple}{RGB}{128,0,128}
+\definecolor{backcolour}{RGB}{245,245,245}
+
+% Configuration des titres
+\titleformat{\section}
+    {\color{academicblue}\normalfont\Large\bfseries}
+    {\color{academicblue}\thesection}
+    {1em}
+    {}
+\titleformat{\subsection}
+    {\color{academicblue}\normalfont\large\bfseries}
+    {\color{academicblue}\thesubsection}
+    {1em}
+    {}
+\titleformat{\subsubsection}
+    {\color{academicblue}\normalfont\normalsize\bfseries}
+    {\color{academicblue}\thesubsubsection}
+    {1em}
+    {}
+
+% Configuration des liens
+\hypersetup{
+    colorlinks=true,
+    linkcolor=codeblue,
+    filecolor=magenta,
+    urlcolor=codeblue,
+    citecolor=codegreen
+}
+
+% Configuration des listings pour Python
+\lstdefinestyle{pythonstyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{codeblue},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    frame=single,
+    language=Python
+}
+\lstset{style=pythonstyle}
+
+% ============================================
+% INFORMATIONS DU DOCUMENT
+% ============================================
+\title{
+    \vspace{-2cm}
+    \includegraphics[width=0.3\textwidth]{figures/logo_universite.png}\\[1cm]
+    \textbf{\LARGE Classification d'images médicales\\par apprentissage profond}\\[0.5cm]
+    \large Radiographies thoraciques: NORMAL vs PNEUMONIA\\[0.5cm]
+    \large Projet de Vision par Ordinateur
+}
+
+\author{
+    \textbf{Étudiant:} [Votre Nom]\\
+    \textbf{Master 2 - Vision par Ordinateur}\\
+    \textbf{Année universitaire:} 2025-2026
+}
+
+\date{\today}
+
+% ============================================
+% DÉBUT DU DOCUMENT
+% ============================================
+\begin{document}
+
+% Page de titre
+\maketitle
+\thispagestyle{empty}
+\newpage
+
+% Table des matières
+\tableofcontents
+\newpage
+
+%===============================================================================
+% SECTION 1: INTRODUCTION
+%===============================================================================
+\section{Introduction}
+
+\subsection{Contexte et motivation}
+
+La détection précoce des pathologies pulmonaires, notamment la pneumonie, représente un enjeu majeur de santé publique mondiale. La pneumonie est responsable de millions de décès chaque année, particulièrement chez les enfants et les personnes âgées. L'analyse des radiographies thoraciques constitue l'une des méthodes les plus courantes pour diagnostiquer cette maladie.
+
+Cependant, l'interprétation des radiographies nécessite une expertise médicale approfondie et peut être sujette à des erreurs humaines. Dans ce contexte, l'apprentissage profond offre des perspectives prometteuses pour assister les professionnels de santé dans le processus de diagnostic.
+
+\subsection{Objectifs du projet}
+
+Ce projet vise à développer un système de classification automatique des radiographies thoraciques capable de distinguer les cas de pneumonie des radiographies normales. Les objectifs spécifiques sont:
+
+\begin{itemize}[noitemsep]
+    \item Implémenter et comparer deux architectures de réseaux de neurones convolutifs: ResNet50 et EfficientNet-B0
+    \item Développer des stratégies d'apprentissage adaptées aux petits ensembles de données
+    \item Évaluer les performances des modèles à l'aide de métriques appropriées
+    \item Analyser les résultats dans un contexte médical
+\end{itemize}
+
+\subsection{Organisation du rapport}
+
+Ce rapport est structuré de la manière suivante: la section~\ref{sec:etat_art} présente l'état de l'art des réseaux de neurones convolutifs. La section~\ref{sec:dataset} décrit le jeu de données utilisé. La section~\ref{sec:methodologie} détaille la méthodologie adoptée. La section~\ref{sec:architecture} présente l'architecture du système proposé. Les résultats expérimentaux sont analysés dans la section~\ref{sec:resultats}. Enfin, la section~\ref{sec:discussion} propose une discussion critique avant la conclusion en section~\ref{sec:conclusion}.
+
+%===============================================================================
+% SECTION 2: ÉTAT DE L'ART
+%===============================================================================
+\section{État de l'art}
+\label{sec:etat_art}
+
+\subsection{Réseaux de neurones convolutifs (CNN)}
+
+Les réseaux de neurones convolutifs constituent le fondement de la vision par ordinateur moderne. Introduits par LeCun et al.~\cite{lecun1998}, les CNN exploitent la structure spatiale des images grâce à des opérations de convolution qui permettent d'extraire automatiquement des caractéristiques hiérarchiques.
+
+Un CNN typique se compose de plusieurs types de couches:
+
+\begin{itemize}[noitemsep]
+    \item \textbf{Couches de convolution}: appliquent des filtres pour extraire des caractéristiques locales
+    \item \textbf{Couches de pooling}: réduisent la dimension spatiale et assurent une invariance partielle aux translations
+    \item \textbf{Couches entièrement connectées}: combinent les caractéristiques pour la décision finale
+    \item \textbf{Fonctions d'activation}: introduisent la non-linéarité (ReLU, Sigmoid, etc.)
+\end{itemize}
+
+\subsection{ResNet: Réseaux résiduels profonds}
+
+L'architecture ResNet (Residual Network), proposée par He et al.~\cite{he2016resnet}, a révolutionné l'entraînement des réseaux très profonds en introduisant les connexions résiduelles (skip connections). Ces connexions permettent de résoudre le problème de dégradation du gradient dans les réseaux profonds.
+
+Le principe fondamental de ResNet repose sur l'apprentissage de fonctions résiduelles:
+
+\begin{equation}
+    \mathbf{y} = \mathcal{F}(\mathbf{x}, \{W_i\}) + \mathbf{x}
+\end{equation}
+
+où $\mathbf{x}$ est l'entrée du bloc, $\mathcal{F}$ représente la transformation résiduelle à apprendre, et $\{W_i\}$ sont les poids des couches.
+
+\textbf{Avantages de ResNet50:}
+\begin{itemize}[noitemsep]
+    \item Entraînement facilité des réseaux très profonds (50+ couches)
+    \item Excellentes performances sur ImageNet
+    \item Transfert d'apprentissage efficace vers d'autres domaines
+    \item Architecture bien étudiée et largement validée
+\end{itemize}
+
+\subsection{EfficientNet: Mise à l'échelle composée}
+
+EfficientNet, développé par Tan et Le~\cite{tan2019efficientnet}, propose une approche systématique de mise à l'échelle des CNN. L'idée principale est d'optimiser simultanément trois dimensions du réseau:
+
+\begin{itemize}[noitemsep]
+    \item \textbf{Profondeur}: nombre de couches
+    \item \textbf{Largeur}: nombre de canaux par couche
+    \item \textbf{Résolution}: taille des images d'entrée
+\end{itemize}
+
+La mise à l'échelle composée est définie par:
+
+\begin{align}
+    \text{profondeur}: & \quad d = \alpha^\phi \\
+    \text{largeur}: & \quad w = \beta^\phi \\
+    \text{résolution}: & \quad r = \gamma^\phi
+\end{align}
+
+avec la contrainte $\alpha \cdot \beta^2 \cdot \gamma^2 \approx 2$.
+
+EfficientNet-B0 est le modèle de base qui offre un excellent compromis entre efficacité computationnelle et précision, le rendant particulièrement adapté aux applications avec ressources limitées.
+
+\subsection{Apprentissage par transfert}
+
+Le transfert d'apprentissage (transfer learning) consiste à réutiliser un modèle pré-entraîné sur un grand jeu de données (comme ImageNet) pour une nouvelle tâche. Cette approche est particulièrement bénéfique lorsque le jeu de données cible est de taille limitée.
+
+Les stratégies courantes incluent:
+
+\begin{enumerate}[noitemsep]
+    \item \textbf{Feature extraction}: geler le backbone et n'entraîner que le classificateur
+    \item \textbf{Fine-tuning}: dégeler progressivement les couches et affiner les poids
+\end{enumerate}
+
+Dans le contexte médical, le transfert d'apprentissage permet d'exploiter les caractéristiques visuelles générales apprises sur des millions d'images naturelles pour l'analyse d'images médicales.
+
+%===============================================================================
+% SECTION 3: DESCRIPTION DU DATASET
+%===============================================================================
+\section{Description du jeu de données}
+\label{sec:dataset}
+
+\subsection{Présentation du dataset original}
+
+Le jeu de données utilisé provient de la collection "Chest X-Ray Images (Pneumonia)" disponible sur Kaggle. Ce dataset contient des radiographies thoraciques pédiatriques collectées au Guangzhou Women and Children's Medical Center en Chine.
+
+Les images sont organisées en deux classes:
+\begin{itemize}[noitemsep]
+    \item \textbf{NORMAL}: radiographies de patients sains
+    \item \textbf{PNEUMONIA}: radiographies présentant des signes de pneumonie
+\end{itemize}
+
+\subsection{Création du dataset réduit}
+
+Pour les besoins de ce projet, un dataset réduit a été créé afin de simuler un scénario réaliste où les données médicales annotées sont limitées. Cette contrainte est fréquente dans le domaine médical où l'annotation experte est coûteuse et le partage de données est restreint pour des raisons de confidentialité.
+
+\begin{table}[H]
+\centering
+\caption{Distribution du dataset utilisé}
+\label{tab:dataset_distribution}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Partition} & \textbf{NORMAL} & \textbf{PNEUMONIA} & \textbf{Total} \\
+\midrule
+Entraînement & 100 & 100 & 200 \\
+Validation & 25 & 25 & 50 \\
+Test & 25 & 25 & 50 \\
+\midrule
+\textbf{Total} & 150 & 150 & \textbf{300} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Justification de l'utilisation d'un dataset réduit}
+
+L'utilisation intentionnelle d'un petit jeu de données permet d'étudier:
+
+\begin{enumerate}[noitemsep]
+    \item L'efficacité des techniques de régularisation face au surapprentissage
+    \item L'impact de l'augmentation de données sur la généralisation
+    \item Les avantages du transfert d'apprentissage avec peu d'exemples
+    \item Les stratégies d'early stopping et de validation
+\end{enumerate}
+
+Cette configuration représente un défi réaliste en apprentissage profond médical, où les datasets annotés de haute qualité sont souvent de taille limitée.
+
+%===============================================================================
+% SECTION 4: MÉTHODOLOGIE
+%===============================================================================
+\section{Méthodologie}
+\label{sec:methodologie}
+
+\subsection{Prétraitement des images}
+
+Toutes les images sont prétraitées selon le protocole suivant:
+
+\begin{enumerate}[noitemsep]
+    \item \textbf{Redimensionnement}: les images sont redimensionnées à 224×224 pixels, taille standard pour les modèles pré-entraînés sur ImageNet
+    \item \textbf{Conversion en RGB}: les radiographies en niveaux de gris sont converties en trois canaux
+    \item \textbf{Normalisation}: application de la normalisation ImageNet (moyenne: [0.485, 0.456, 0.406], écart-type: [0.229, 0.224, 0.225])
+\end{enumerate}
+
+\subsection{Augmentation de données}
+
+L'augmentation de données est cruciale pour les petits datasets car elle permet d'augmenter artificiellement la diversité des exemples d'entraînement. Les transformations appliquées sont choisies pour être cohérentes avec les variations naturelles des radiographies:
+
+\begin{table}[H]
+\centering
+\caption{Transformations d'augmentation appliquées}
+\label{tab:augmentation}
+\begin{tabular}{ll}
+\toprule
+\textbf{Transformation} & \textbf{Paramètres} \\
+\midrule
+Retournement horizontal & Probabilité: 50\% \\
+Rotation aléatoire & Angle: ±15° \\
+Translation & Horizontal/Vertical: ±10\% \\
+Mise à l'échelle & Facteur: 0.9 à 1.1 \\
+Variation de luminosité & ±20\% \\
+Variation de contraste & ±20\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textit{Note}: les transformations sont appliquées uniquement pendant l'entraînement. Les ensembles de validation et de test ne subissent que le redimensionnement et la normalisation.
+
+\subsection{Stratégie d'entraînement pour petits datasets}
+
+Pour éviter le surapprentissage avec un dataset limité, plusieurs stratégies sont mises en œuvre:
+
+\subsubsection{Gel du backbone}
+
+Le backbone pré-entraîné est initialement gelé, et seules les couches de classification sont entraînées. Cette approche:
+\begin{itemize}[noitemsep]
+    \item Préserve les caractéristiques générales apprises sur ImageNet
+    \item Réduit drastiquement le nombre de paramètres à optimiser
+    \item Diminue le risque de surapprentissage
+\end{itemize}
+
+\subsubsection{Régularisation}
+
+\begin{itemize}[noitemsep]
+    \item \textbf{Dropout}: taux de 50\% dans les couches fully-connected
+    \item \textbf{Weight decay}: coefficient de $10^{-4}$ dans l'optimiseur
+    \item \textbf{Gradient clipping}: norme maximale de 1.0
+\end{itemize}
+
+\subsubsection{Early stopping}
+
+L'entraînement est arrêté prématurément si la loss de validation ne s'améliore pas pendant un nombre défini d'époques (patience = 5). Cela prévient le surapprentissage et économise du temps de calcul.
+
+\subsection{Configuration de l'entraînement}
+
+\begin{table}[H]
+\centering
+\caption{Hyperparamètres d'entraînement}
+\label{tab:hyperparameters}
+\begin{tabular}{ll}
+\toprule
+\textbf{Paramètre} & \textbf{Valeur} \\
+\midrule
+Optimiseur & Adam \\
+Learning rate initial & $10^{-4}$ \\
+Weight decay & $10^{-4}$ \\
+Taille de batch & 16 \\
+Époques maximales & 20 \\
+Loss function & CrossEntropyLoss \\
+Scheduler & ReduceLROnPlateau \\
+Patience (scheduler) & 3 époques \\
+Patience (early stopping) & 5 époques \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%===============================================================================
+% SECTION 5: ARCHITECTURE DU SYSTÈME
+%===============================================================================
+\section{Architecture du système proposé}
+\label{sec:architecture}
+
+\subsection{Vue d'ensemble}
+
+Le système de classification se compose de plusieurs modules interconnectés, comme illustré dans la Figure~\ref{fig:architecture}.
+
+% Placeholder pour le diagramme d'architecture
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.8\textwidth]{figures/architecture.png}
+%     \caption{Architecture globale du système de classification}
+%     \label{fig:architecture}
+% \end{figure}
+
+\subsection{Structure du code}
+
+Le code est organisé de manière modulaire:
+
+\begin{lstlisting}[caption={Structure du projet}]
+Miniproject/
+|-- create_reduced_dataset.py  # Reduction du dataset
+|-- data/                      # Dataset reduit
+|   |-- train/
+|   |-- val/
+|   `-- test/
+|-- src/
+|   |-- dataset.py      # Chargement des donnees
+|   |-- model.py        # Definitions des modeles
+|   |-- train.py        # Boucle d'entrainement
+|   |-- evaluate.py     # Evaluation et metriques
+|   |-- utils.py        # Fonctions utilitaires
+|   `-- main.py         # Point d'entree
+|-- checkpoints/        # Modeles sauvegardes
+|-- report/
+|   |-- figures/        # Figures generees
+|   `-- main.tex        # Ce rapport
+`-- requirements.txt
+\end{lstlisting}
+
+\subsection{Adaptation des modèles pré-entraînés}
+
+Les modèles sont adaptés pour la tâche de classification binaire. Les poids sont initialisés avec ceux pré-entraînés sur ImageNet.
+
+\subsubsection{ResNet50 adapté}
+
+La couche de classification finale de ResNet50 est remplacée par une structure multicouche incluant du dropout pour la régularisation.
+
+\begin{lstlisting}[language=Python, caption={Classificateur personnalisé pour ResNet50}]
+self.model.fc = nn.Sequential(
+    nn.Dropout(p=0.5),
+    nn.Linear(num_ftrs, 512),
+    nn.ReLU(),
+    nn.Dropout(p=0.25),
+    nn.Linear(512, 2)
+)
+\end{lstlisting}
+
+\subsubsection{EfficientNet-B0 adapté}
+
+Pour EfficientNet-B0, le classificateur est également remplacé pour s'adapter aux deux classes cibles.
+
+\begin{lstlisting}[language=Python, caption={Adaptation du modèle EfficientNet-B0}]
+self.model.classifier = nn.Sequential(
+    nn.Dropout(p=0.5),
+    nn.Linear(num_ftrs, 2)
+)
+\end{lstlisting}
+
+\section{Évaluation}
+\label{sec:evaluation}
+
+L'évaluation des modèles repose sur plusieurs métriques standards pour la classification binaire, complétées par une analyse des matrices de confusion.
+
+\subsection{Métriques utilisées}
+
+Pour quantifier les performances, nous utilisons:
+\begin{itemize}[noitemsep]
+    \item \textbf{Accuracy}: Proportion globale de prédictions correctes.
+    \item \textbf{Precision}: Capacité du modèle à ne pas étiqueter comme positive une image négative.
+    \item \textbf{Recall (Sensibilité)}: Capacité du modèle à trouver tous les exemples positifs.
+    \item \textbf{F1-Score}: Moyenne harmonique de la précision et du rappel.
+\end{itemize}
+
+\subsection{Interprétation médicale}
+
+Dans le contexte du diagnostic de la pneumonie, le \textbf{Recall} sur la classe PNEUMONIA est la métrique la plus critique. Un recall élevé garantit que le système manque peu de patients malades (peu de faux négatifs), ce qui est primordial en médecine. La \textbf{Précision} reste importante pour limiter les examens complémentaires inutiles dus à des faux positifs.
+
+%===============================================================================
+% SECTION 6: RÉSULTATS EXPÉRIMENTAUX
+%===============================================================================
+\section{Résultats expérimentaux}
+\label{sec:resultats}
+
+\subsection{Environnement d'expérimentation}
+
+Les expériences ont été menées avec la configuration suivante:
+
+\begin{itemize}[noitemsep]
+    \item Framework: PyTorch 2.0+
+    \item Système d'exploitation: Windows
+    \item Seed aléatoire: 42 (pour la reproductibilité)
+\end{itemize}
+
+\subsection{Courbes d'apprentissage}
+
+Les courbes de loss et d'accuracy pour chaque modèle permettent d'observer le comportement de l'entraînement. On note une convergence rapide des deux modèles, stabilisée par l'utilisation du scheduler de learning rate et de l'early stopping.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/resnet50_metrics.png}
+        \caption{Courbes ResNet50}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/efficientnet_b0_metrics.png}
+        \caption{Courbes EfficientNet-B0}
+    \end{subfigure}
+    \caption{Évolution de la perte et de la précision durant l'entraînement}
+    \label{fig:training_curves}
+\end{figure}
+
+\subsection{Performances sur le jeu de test}
+
+Les modèles sont évalués sur l'ensemble de test (50 images: 25 NORMAL, 25 PNEUMONIA) avec les métriques suivantes:
+
+\begin{table}[H]
+\centering
+\caption{Comparaison des performances des modèles sur le jeu de test}
+\label{tab:results}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Modèle} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} \\
+\midrule
+ResNet50 & 86.00\% & 89.06\% & 86.00\% & 85.72\% \\
+EfficientNet-B0 & 60.00\% & 60.00\% & 60.00\% & 60.00\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textit{Note}: Les résultats présentés ont été obtenus après 20 époques d'entraînement pour chaque modèle.
+
+\subsection{Matrices de confusion}
+
+Les matrices de confusion permettent de visualiser les types d'erreurs commises par chaque modèle.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/resnet50_confusion_matrix.png}
+        \caption{ResNet50}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/efficientnet_b0_confusion_matrix.png}
+        \caption{EfficientNet-B0}
+    \end{subfigure}
+    \caption{Matrices de confusion sur le jeu de test}
+    \label{fig:confusion_matrices}
+\end{figure}
+
+\subsection{Comparaison visuelle}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figures/models_comparison.png}
+    \caption{Comparaison des performances des modèles}
+    \label{fig:comparison}
+\end{figure}
+
+%===============================================================================
+% SECTION 7: DISCUSSION
+%===============================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Analyse des résultats}
+
+L'analyse des résultats montre une différence de performance significative entre les deux modèles. Le ResNet50 a obtenu une accuracy de 86.00\% avec un F1-score de 85.72\%, tandis que l'EfficientNet-B0 a atteint une accuracy de 60.00\%.
+
+\subsubsection{Performance du ResNet50}
+
+Le modèle ResNet50 présente d'excellents résultats sur la classe NORMAL (Recall de 100\%), mais commet quelques erreurs sur la classe PNEUMONIA (7 faux négatifs). Cela suggère que le modèle est très conservateur pour diagnostiquer une pneumonie, ne se trompant jamais lorsqu'il identifie une image comme saine, mais manquant certains cas pathologiques.
+
+\subsubsection{Performance de l'EfficientNet-B0}
+
+L'EfficientNet-B0 a montré des performances nettement inférieures dans cette configuration, avec une accuracy de 60\%. La matrice de confusion montre un équilibre entre les types d'erreurs (10 faux positifs et 10 faux négatifs), ce qui indique une difficulté plus générale à distinguer les deux classes avec le dataset réduit et les hyperparamètres choisis.
+
+\subsubsection{Comparaison des architectures}
+
+\begin{itemize}[noitemsep]
+    \item \textbf{ResNet50} offre une architecture robuste avec des connexions résiduelles qui facilitent l'entraînement
+    \item \textbf{EfficientNet-B0} propose un meilleur compromis entre nombre de paramètres et performance, particulièrement adapté aux petits datasets
+\end{itemize}
+
+\subsection{Limites liées à la taille du dataset}
+
+L'utilisation d'un dataset réduit présente plusieurs limitations:
+
+\begin{enumerate}[noitemsep]
+    \item \textbf{Représentativité}: 300 images peuvent ne pas capturer toute la variabilité des cas cliniques réels
+    \item \textbf{Variance des résultats}: les performances peuvent varier significativement selon la sélection aléatoire des images
+    \item \textbf{Généralisation}: le modèle pourrait avoir des difficultés à généraliser sur des populations différentes
+    \item \textbf{Sous-types de pneumonie}: le dataset ne distingue pas les différents types (bactérienne, virale, etc.)
+\end{enumerate}
+
+\subsection{Considérations médicales}
+
+Dans un contexte médical, il est crucial de considérer:
+
+\begin{itemize}[noitemsep]
+    \item \textbf{Faux négatifs}: manquer un cas de pneumonie peut avoir des conséquences graves pour le patient
+    \item \textbf{Faux positifs}: peuvent entraîner des examens complémentaires inutiles et de l'anxiété
+    \item \textbf{Sensibilité vs Spécificité}: le choix du seuil de décision doit être adapté au contexte clinique
+\end{itemize}
+
+Un système de détection devrait privilégier la sensibilité (recall sur la classe PNEUMONIA) pour minimiser les cas manqués, quitte à accepter plus de faux positifs.
+
+\subsection{Améliorations possibles}
+
+Pour améliorer les performances du système, plusieurs pistes peuvent être explorées:
+
+\begin{enumerate}[noitemsep]
+    \item Utiliser des techniques d'augmentation plus avancées (CutMix, MixUp)
+    \item Appliquer un fine-tuning progressif du backbone
+    \item Implémenter des mécanismes d'attention pour focaliser sur les régions pulmonaires
+    \item Utiliser des architectures spécifiquement conçues pour l'imagerie médicale
+    \item Augmenter la taille du dataset avec des sources de données supplémentaires
+\end{enumerate}
+
+%===============================================================================
+% SECTION 8: CONCLUSION
+%===============================================================================
+\section{Conclusion et perspectives}
+\label{sec:conclusion}
+
+\subsection{Synthèse des contributions}
+
+Ce projet a permis de développer et d'évaluer un système de classification automatique des radiographies thoraciques pour la détection de pneumonie. Les principales contributions sont:
+
+\begin{enumerate}[noitemsep]
+    \item Implémentation complète d'un pipeline de classification avec PyTorch
+    \item Comparaison de deux architectures de pointe: ResNet50 et EfficientNet-B0
+    \item Développement de stratégies adaptées aux petits datasets (augmentation, régularisation, early stopping)
+    \item Analyse critique des résultats dans un contexte médical
+\end{enumerate}
+
+\subsection{Perspectives futures}
+
+Les travaux futurs pourraient s'orienter vers:
+
+\begin{itemize}[noitemsep]
+    \item \textbf{Extension du dataset}: intégrer plus d'images pour améliorer la robustesse
+    \item \textbf{Classification multi-classes}: distinguer les types de pneumonie (bactérienne, virale)
+    \item \textbf{Segmentation}: localiser précisément les zones pathologiques
+    \item \textbf{Interprétabilité}: utiliser des techniques comme Grad-CAM pour expliquer les décisions
+    \item \textbf{Déploiement}: développer une interface utilisateur pour les professionnels de santé
+\end{itemize}
+
+En conclusion, malgré les contraintes liées à la taille du dataset, ce projet démontre le potentiel de l'apprentissage profond pour l'aide au diagnostic médical. Les techniques de transfer learning et d'augmentation de données permettent d'obtenir des résultats prometteurs même avec peu de données annotées.
+
+%===============================================================================
+% BIBLIOGRAPHIE
+%===============================================================================
+\newpage
+\begin{thebibliography}{99}
+
+\bibitem{lecun1998}
+Y. LeCun, L. Bottou, Y. Bengio, and P. Haffner,
+\textit{Gradient-based learning applied to document recognition},
+Proceedings of the IEEE, vol. 86, no. 11, pp. 2278--2324, 1998.
+
+\bibitem{he2016resnet}
+K. He, X. Zhang, S. Ren, and J. Sun,
+\textit{Deep residual learning for image recognition},
+Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR), pp. 770--778, 2016.
+
+\bibitem{tan2019efficientnet}
+M. Tan and Q. V. Le,
+\textit{EfficientNet: Rethinking model scaling for convolutional neural networks},
+Proceedings of the International Conference on Machine Learning (ICML), pp. 6105--6114, 2019.
+
+\bibitem{rajpurkar2017chexnet}
+P. Rajpurkar, J. Irvin, K. Zhu, et al.,
+\textit{CheXNet: Radiologist-level pneumonia detection on chest X-rays with deep learning},
+arXiv preprint arXiv:1711.05225, 2017.
+
+\bibitem{kermany2018}
+D. S. Kermany, M. Goldbaum, W. Cai, et al.,
+\textit{Identifying medical diagnoses and treatable diseases by image-based deep learning},
+Cell, vol. 172, no. 5, pp. 1122--1131, 2018.
+
+\bibitem{simonyan2014vgg}
+K. Simonyan and A. Zisserman,
+\textit{Very deep convolutional networks for large-scale image recognition},
+arXiv preprint arXiv:1409.1556, 2014.
+
+\bibitem{szegedy2015googlenet}
+C. Szegedy, W. Liu, Y. Jia, et al.,
+\textit{Going deeper with convolutions},
+Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR), pp. 1--9, 2015.
+
+\bibitem{huang2017densenet}
+G. Huang, Z. Liu, L. van der Maaten, and K. Q. Weinberger,
+\textit{Densely connected convolutional networks},
+Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR), pp. 4700--4708, 2017.
+
+\bibitem{pan2010transfer}
+S. J. Pan and Q. Yang,
+\textit{A survey on transfer learning},
+IEEE Transactions on Knowledge and Data Engineering, vol. 22, no. 10, pp. 1345--1359, 2010.
+
+\bibitem{shorten2019augmentation}
+C. Shorten and T. M. Khoshgoftaar,
+\textit{A survey on image data augmentation for deep learning},
+Journal of Big Data, vol. 6, no. 1, pp. 1--48, 2019.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,22 @@
+Résultats d'évaluation - ResNet50
+==================================================
+
+Métriques globales:
+  Accuracy: 86.00%
+  Precision: 89.06%
+  Recall: 86.00%
+  F1-Score: 85.72%
+
+Métriques NORMAL:
+  Precision: 78.12%
+  Recall: 100.00%
+  F1-Score: 87.72%
+
+Métriques PNEUMONIA:
+  Precision: 100.00%
+  Recall: 72.00%
+  F1-Score: 83.72%
+
+Matrice de confusion:
+  TN=25, FP=0
+  FN=7, TP=18

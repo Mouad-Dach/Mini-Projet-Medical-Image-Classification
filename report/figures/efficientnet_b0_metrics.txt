@@ -1,0 +1,22 @@
+Résultats d'évaluation - EfficientNet-B0
+==================================================
+
+Métriques globales:
+  Accuracy: 60.00%
+  Precision: 60.00%
+  Recall: 60.00%
+  F1-Score: 60.00%
+
+Métriques NORMAL:
+  Precision: 60.00%
+  Recall: 60.00%
+  F1-Score: 60.00%
+
+Métriques PNEUMONIA:
+  Precision: 60.00%
+  Recall: 60.00%
+  F1-Score: 60.00%
+
+Matrice de confusion:
+  TN=15, FP=10
+  FN=10, TP=15
